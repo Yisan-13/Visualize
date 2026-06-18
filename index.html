@@ -27,7 +27,14 @@
     // 这里填写你的地点
     const places = [
       {
-        name: "安澜",
+        name: "项目基地",
+        lng: 121.464676,
+        lat: 31.197143,
+        info: "北外滩",
+        type: "highlight"
+      },
+{
+        name: "安澜上海",
         lng: 121.464676,
         lat: 31.197143,
         info: "徐汇滨江核心；西岸板块"
@@ -82,19 +89,56 @@
       }
     ];
 
-    places.forEach(place => {
-      const point = new BMapGL.Point(place.lng, place.lat);
-      const marker = new BMapGL.Marker(point);
-      map.addOverlay(marker);
+   places.forEach((place, index) => {
+  const point = new BMapGL.Point(place.lng, place.lat);
 
-      const infoWindow = new BMapGL.InfoWindow(
-        `<strong>${place.name}</strong><br>${place.info}`
-      );
+  const isHighlight = place.type === "highlight";
 
-      marker.addEventListener("click", function () {
-        map.openInfoWindow(infoWindow, point);
-      });
-    });
+  // 创建数字标记
+const label = new BMapGL.Label(isHighlight ? "★" : String(index + 1), {
+    position: point,
+    offset: isHighlight
+      ? new BMapGL.Size(-16, -16)
+      : new BMapGL.Size(-12, -12)
+  });
+
+  // 设置普通点 / 重点点的不同样式
+  label.setStyle({
+    width: isHighlight ? "32px" : "24px",
+    height: isHighlight ? "32px" : "24px",
+    lineHeight: isHighlight ? "32px" : "24px",
+    textAlign: "center",
+    borderRadius: "50%",
+    backgroundColor: isHighlight ? "#1E88E5" : "#C0392B",
+    color: "#ffffff",
+    fontSize: isHighlight ? "15px" : "13px",
+    fontWeight: "bold",
+    border: "2px solid #ffffff",
+    boxShadow: isHighlight
+      ? "0 3px 10px rgba(30,136,229,0.6)"
+      : "0 2px 6px rgba(0,0,0,0.3)",
+    cursor: "pointer"
+  });
+
+  map.addOverlay(label);
+
+  const infoWindow = new BMapGL.InfoWindow(
+    `
+    <div style="font-size:14px; line-height:1.6;">
+      <div style="font-size:16px; font-weight:bold; margin-bottom:4px;">
+        ${isHighlight ? "★ " : ""}${index + 1}. ${place.name}
+      </div>
+      <div>
+        ${place.info}
+      </div>
+    </div>
+    `
+  );
+
+  label.addEventListener("click", function () {
+    map.openInfoWindow(infoWindow, point);
+  });
+});
   </script>
 </body>
 </html>
